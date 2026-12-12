@@ -1006,7 +1006,7 @@ function actualizarHud(d) {
   // el botón Volver queda justo debajo del planeta enfocado
   // (en vertical los boxes ocupan arriba y abajo: ahí el botón queda al pie de la pantalla)
   if (d.rPx && innerWidth > 820) {
-    hudCerrar.style.top = Math.min(innerHeight - 56, d.cy + d.rPx + 28) + 'px';
+    hudCerrar.style.top = Math.min(innerHeight - 56, d.cy + (d.rBtn || d.rPx) + 28) + 'px';
     hudCerrar.style.bottom = 'auto';
   }
   hudItems.forEach(it => {

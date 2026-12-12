@@ -18,16 +18,25 @@ const PALETA = new THREE.Color(0xd0ddf5);   // --gold del sitio
 // orbita: radio de la órbita · ang0: ángulo inicial (0=derecha, 90=frente a
 // la cámara, 270=fondo) · vel: velocidad orbital (rad/s) · rad: radio del planeta
 const PLANETAS = [
-  { id: 'videojuegos', orbita: 250, ang0: 270, vel: 0.030, rad: 36, rot: 0.25,
-    c1: '#6f8fc4', c2: '#eaf1ff', bandas: 7, warp: 2.2, seed: 11, halo: '#9db8ee' },
-  { id: 'contacto',    orbita: 315, ang0:  90, vel: 0.024, rad: 31, rot: 0.40,
-    c1: '#2f78b4', c2: '#a8e4ff', bandas: 9, warp: 1.6, seed: 23, halo: '#78beff' },
-  { id: 'escritos',    orbita: 382, ang0: 315, vel: 0.021, rad: 34, rot: 0.22,
+  // Videojuegos: el planeta mayor, violeta, con una luna por juego
+  { id: 'videojuegos', orbita: 250, ang0: 270, vel: 0.030, rad: 60, rot: 0.20, lunas: true,
+    c1: '#5b3fa8', c2: '#dccfff', bandas: 6, warp: 2.4, seed: 11, halo: '#a78bfa' },
+  { id: 'escritos',    orbita: 385, ang0: 315, vel: 0.021, rad: 34, rot: 0.22,
     c1: '#3f8a86', c2: '#dff6ef', bandas: 6, warp: 3.2, seed: 71, halo: '#8fe3d2' },
-  { id: 'arte',        orbita: 450, ang0:   0, vel: 0.019, rad: 44, rot: 0.18,
-    c1: '#5d5f95', c2: '#d4cff5', bandas: 4, warp: 4.0, seed: 37, halo: '#b3a8f0' },
-  { id: 'cv',          orbita: 525, ang0: 180, vel: 0.015, rad: 33, rot: 0.30,
-    c1: '#4f6fa6', c2: '#e2ebfb', bandas: 5, warp: 2.8, seed: 53, halo: '#8ab0e8', anillo: true },
+  { id: 'arte',        orbita: 455, ang0:   0, vel: 0.019, rad: 44, rot: 0.18,
+    c1: '#9a4a7a', c2: '#f4c8de', bandas: 4, warp: 4.0, seed: 37, halo: '#ee8fbd' },
+  { id: 'contacto',    orbita: 520, ang0:  90, vel: 0.016, rad: 31, rot: 0.40, anillo: true,
+    c1: '#2f78b4', c2: '#a8e4ff', bandas: 9, warp: 1.6, seed: 23, halo: '#78beff' },
+  { id: 'cv',          orbita: 585, ang0: 180, vel: 0.014, rad: 33, rot: 0.30,
+    c1: '#34509a', c2: '#c4d6f8', bandas: 5, warp: 2.8, seed: 53, halo: '#7f9ff0' },
+];
+// Lunas de Videojuegos (una por juego, en el orden de PROYECTOS_JUEGOS):
+// rad: radio · R: órbita en radios del planeta · incl: inclinación · tex: colores
+const LUNAS = [
+  { rad: 14, R: 1.55, vel: 0.50, incl:  0.30, ang0: 0.4, tex: { c1: '#7d6bb8', c2: '#e6dcff', bandas: 3, warp: 2 } },
+  { rad: 16, R: 1.78, vel: 0.38, incl: -0.40, ang0: 2.1, tex: { c1: '#9a74c8', c2: '#f1e4ff', bandas: 4, warp: 3 } },
+  { rad: 13, R: 1.98, vel: 0.55, incl:  0.55, ang0: 3.6, tex: { c1: '#6a5aa6', c2: '#cfc4f2', bandas: 2, warp: 2 } },
+  { rad: 15, R: 2.18, vel: 0.30, incl: -0.20, ang0: 5.0, tex: { c1: '#8a82c4', c2: '#ece8ff', bandas: 5, warp: 1.5 } },
 ];
 const CADENA = ['videojuegos', 'escritos', 'arte', 'contacto', 'cv'];   // orden de la constelación
 const RADIO_SOL = 78;
@@ -58,8 +67,8 @@ function fbm(u, v, seed) {
   return tot;
 }
 
-function texturaPlaneta({ c1, c2, bandas, warp, seed }) {
-  const W = 512, H = 256;
+function texturaPlaneta({ c1, c2, bandas, warp, seed, res = 512 }) {
+  const W = res, H = res / 2;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -303,8 +312,25 @@ function iniciar() {
     orb.computeLineDistances();
     scene.add(orb);
 
+    let lunas = null;
+    if (cfg.lunas) {
+      lunas = LUNAS.map((l, i) => {
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(l.rad, 28, 20),
+          new THREE.MeshStandardMaterial({ map: texturaPlaneta({ ...l.tex, seed: 101 + i * 13, res: 128 }), roughness: 0.95 })
+        );
+        scene.add(mesh);
+        const orb = new THREE.LineLoop(circulo(cfg.rad * l.R, 128), new THREE.LineBasicMaterial({
+          color: PALETA, transparent: true, opacity: 0.16, depthWrite: false,
+        }));
+        orb.rotation.x = l.incl;
+        scene.add(orb);
+        return { ...l, mesh, orb, ang: l.ang0 };
+      });
+    }
+
     return {
-      cfg, grupo, malla, halo,
+      cfg, grupo, malla, halo, lunas,
       el: planetaEls[cfg.id],
       ang: (cfg.ang0 * Math.PI) / 180,
       escala: 1, hover: false,
@@ -333,7 +359,7 @@ function iniciar() {
     const pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
-      const r = 625 + Math.random() * 130;
+      const r = 655 + Math.random() * 130;
       pos[i * 3]     = Math.cos(a) * r;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 50;
       pos[i * 3 + 2] = Math.sin(a) * r;
@@ -364,8 +390,8 @@ function iniciar() {
     const retrato = aspect < 0.9;
     elevBase = retrato ? 0.9 : 0.5;
     const hf = 2 * Math.atan(tanV * aspect);
-    const mitadX = retrato ? 590 : 680;                          // lo que tiene que entrar en horizontal
-    const mitadY = 520 * Math.sin(elevBase) + 150;
+    const mitadX = retrato ? 660 : 730;                          // lo que tiene que entrar en horizontal
+    const mitadY = 590 * Math.sin(elevBase) + 150;
     distBase = Math.max(mitadX / Math.tan(hf / 2), mitadY / tanV) + 180;
   }
   ajustar();
@@ -398,18 +424,35 @@ function iniciar() {
     if (id === 'sol') return { pos: () => sol.position, rad: RADIO_SOL * 1.3, ang: Math.PI / 2 - 0.75 };
     const c = porId[id];
     if (!c) return null;
-    return { pos: () => c.grupo.position, rad: c.cfg.rad, get ang() { return c.ang; }, planeta: c };
+    return { pos: () => c.grupo.position, rad: c.cfg.rad, get ang() { return c.ang; }, planeta: c,
+             k: c.lunas ? (W / H < 0.9 ? 1.9 : 1.3) : 1 };   // con lunas la cámara se aleja un poco
   };
   let puntosCb = null, normales = [];
 
   // Normales sobre la esfera, repartidas en un casquete que mira hacia la
   // cámara final del foco (espiral de Fibonacci), para que todos los puntos
   // queden en la cara visible del planeta
-  function calcularNormales(n) {
+  function baseVista() {
     const a = foco.cuerpo.ang + 0.75;
     const vista = new THREE.Vector3(Math.cos(a) * 0.95, 0.28, Math.sin(a) * 0.95).normalize();
     const der = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), vista).normalize();
     const arr = new THREE.Vector3().crossVectors(vista, der).normalize();
+    return { vista, der, arr };
+  }
+  // Posición de cada luna cuando se enfoca Videojuegos: se acomodan frente a la
+  // cámara, dos a cada lado del planeta, para que cada una reciba su línea
+  const ANG_LUNA = [145, 35, 215, 325].map(g => THREE.MathUtils.degToRad(g));
+  const RM_LUNA = 2.0;                                  // en radios del planeta
+  function destinoLuna(i, cp, rad, base) {
+    const R = rad * RM_LUNA;
+    return cp.clone()
+      .addScaledVector(base.vista, rad * 0.35)
+      .addScaledVector(base.der, Math.cos(ANG_LUNA[i]) * R)
+      .addScaledVector(base.arr, Math.sin(ANG_LUNA[i]) * R * 0.65);
+  }
+
+  function calcularNormales(n) {
+    const { vista, der, arr } = baseVista();
     const MAX = THREE.MathUtils.degToRad(56);
     return Array.from({ length: n }, (_, i) => {
       const phi = Math.sqrt((i + 0.6) / (n + 0.2)) * MAX;
@@ -494,7 +537,7 @@ function iniciar() {
       const k = foco.t * foco.t * (3 - 2 * foco.t);
       const cp = foco.cuerpo.pos();
       const r  = foco.cuerpo.rad;
-      const d  = r * 8.5;
+      const d  = r * 8.5 * (foco.cuerpo.k || 1);
       const ang = foco.cuerpo.ang + 0.75;             // se mira desde un costado: queda iluminado, con el sol de lado
       const cerca = v.set(
         cp.x + Math.cos(ang) * d * 0.95,
@@ -523,9 +566,11 @@ function iniciar() {
         const haciaCam = camera.position.clone().sub(cp).normalize();
         const centro = proyectarPx(cp);
         const pxUnidad = (H / 2) / (tanV * camera.position.distanceTo(cp));
+        const lunas = foco.cuerpo.planeta?.lunas;
         puntosCb({
-          cx: centro.x, cy: centro.y, rPx: rad * pxUnidad,
-          puntos: normales.map(nv => {
+          cx: centro.x, cy: centro.y, rBtn: rad * pxUnidad,
+          rPx: (lunas ? rad * RM_LUNA + 16 : rad) * pxUnidad,
+          puntos: lunas ? lunas.map(l => ({ ...proyectarPx(l.mesh.position), visible: true })) : normales.map(nv => {
             const q = proyectarPx(cp.clone().addScaledVector(nv, rad * 1.01));
             return { x: q.x, y: q.y, visible: nv.dot(haciaCam) > 0.12 };
           }),
@@ -552,6 +597,23 @@ function iniciar() {
       if (!(foco.activo && foco.cuerpo?.planeta === c)) c.malla.rotation.y += c.cfg.rot * dt;
       c.escala += ((c.hover ? 1.35 : 1) - c.escala) * 0.14;
       c.grupo.scale.setScalar(c.escala);
+      if (c.lunas) {
+        const enFoco = foco.cuerpo?.planeta === c;
+        const kf = enFoco ? foco.t * foco.t * (3 - 2 * foco.t) : 0;
+        const base = kf > 0 ? baseVista() : null;
+        c.lunas.forEach((l, i) => {
+          l.ang += l.vel * dt;
+          const R = c.cfg.rad * l.R * c.escala;
+          const ca = Math.cos(l.ang), sa = Math.sin(l.ang);
+          const orbita = new THREE.Vector3(ca * R, -sa * R * Math.sin(l.incl), sa * R * Math.cos(l.incl)).add(c.grupo.position);
+          if (kf > 0) l.mesh.position.lerpVectors(orbita, destinoLuna(i, c.grupo.position, c.cfg.rad, base), kf);
+          else l.mesh.position.copy(orbita);
+          l.mesh.rotation.y += dt * 0.6;
+          l.orb.position.copy(c.grupo.position);
+          l.orb.scale.setScalar(c.escala);
+          l.orb.material.opacity = 0.16 * (1 - kf);
+        });
+      }
       c.halo.material.uniforms.k.value += ((c.hover ? 1.6 : 0.75) - c.halo.material.uniforms.k.value) * 0.14;
     });
 

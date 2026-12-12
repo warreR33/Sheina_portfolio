@@ -1521,6 +1521,12 @@ body { cursor: none; }
 .hud-box.vertical .hud-box-txt {
   align-items: center;
   max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.hud-box.vertical .hud-box-sub {
+  max-width: 100%;
 }
 
 /* ── BOTÓN VOLVER (HUD de planeta) ── */
