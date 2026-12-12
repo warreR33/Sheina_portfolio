@@ -33,10 +33,10 @@ const PLANETAS = [
 // Lunas de Videojuegos (una por juego, en el orden de PROYECTOS_JUEGOS):
 // rad: radio · R: órbita en radios del planeta · incl: inclinación · tex: colores
 const LUNAS = [
-  { rad: 14, R: 1.55, vel: 0.50, incl:  0.30, ang0: 0.4, tex: { c1: '#7d6bb8', c2: '#e6dcff', bandas: 3, warp: 2 } },
-  { rad: 16, R: 1.78, vel: 0.38, incl: -0.40, ang0: 2.1, tex: { c1: '#9a74c8', c2: '#f1e4ff', bandas: 4, warp: 3 } },
-  { rad: 13, R: 1.98, vel: 0.55, incl:  0.55, ang0: 3.6, tex: { c1: '#6a5aa6', c2: '#cfc4f2', bandas: 2, warp: 2 } },
-  { rad: 15, R: 2.18, vel: 0.30, incl: -0.20, ang0: 5.0, tex: { c1: '#8a82c4', c2: '#ece8ff', bandas: 5, warp: 1.5 } },
+  { rad: 10, R: 1.55, vel: 0.50, incl:  0.30, ang0: 0.4, tex: { c1: '#5d6068', c2: '#b9bcc4', bandas: 3, warp: 2 } },
+  { rad: 12, R: 1.78, vel: 0.38, incl: -0.40, ang0: 2.1, tex: { c1: '#6b6e76', c2: '#d0d3d9', bandas: 4, warp: 3 } },
+  { rad:  9, R: 1.98, vel: 0.55, incl:  0.55, ang0: 3.6, tex: { c1: '#54575e', c2: '#a9acb4', bandas: 2, warp: 2 } },
+  { rad: 11, R: 2.18, vel: 0.30, incl: -0.20, ang0: 5.0, tex: { c1: '#70737b', c2: '#c8cbd1', bandas: 5, warp: 1.5 } },
 ];
 const CADENA = ['videojuegos', 'escritos', 'arte', 'contacto', 'cv'];   // orden de la constelación
 const RADIO_SOL = 78;
@@ -441,12 +441,15 @@ function iniciar() {
   }
   // Posición de cada luna cuando se enfoca Videojuegos: se acomodan frente a la
   // cámara, dos a cada lado del planeta, para que cada una reciba su línea
-  const ANG_LUNA = [145, 35, 215, 325].map(g => THREE.MathUtils.degToRad(g));
-  const RM_LUNA = 2.0;                                  // en radios del planeta
+  // (ángulo, distancia y profundidad distintos para cada una: sin simetría)
+  const ANG_LUNA = [165, 40, 228, 322].map(g => THREE.MathUtils.degToRad(g));
+  const DIST_LUNA = [2.15, 1.7, 1.95, 2.4];             // en radios del planeta
+  const PROF_LUNA = [0.5, 0.15, 0.7, 0.3];
+  const RM_LUNA = 2.4;                                  // alcance máximo (para los boxes)
   function destinoLuna(i, cp, rad, base) {
-    const R = rad * RM_LUNA;
+    const R = rad * DIST_LUNA[i];
     return cp.clone()
-      .addScaledVector(base.vista, rad * 0.35)
+      .addScaledVector(base.vista, rad * PROF_LUNA[i])
       .addScaledVector(base.der, Math.cos(ANG_LUNA[i]) * R)
       .addScaledVector(base.arr, Math.sin(ANG_LUNA[i]) * R * 0.65);
   }
