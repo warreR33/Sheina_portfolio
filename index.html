@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lorenzo Lodigiani — Game Developer</title>
+  <meta name="claude:search" content="Interactive 3D solar-system portfolio for a game developer. Click a planet to fly the camera to it, then pick a point on its surface to open a project, artwork piece or contact link. Dark space look with thin technical lines, like a sci-fi star map." />
 
   <!-- Meta básico -->
   <meta name="description" content="Game developer with a strong artistic and narrative focus. Character design, worldbuilding, UI/UX and technical implementation in Unity, Unreal Engine and Ren'Py." />
@@ -65,42 +66,27 @@
     </div>
 
     <div id="universo">
+      <!-- Escena 3D (Three.js): js/universo3d.js -->
+      <canvas id="universo-canvas"></canvas>
 
-      <!-- Líneas de constelación — las dibuja dibujarLineas() en main.js
-           a partir de la posición real de cada planeta, así se recalculan
-           solas cuando cambia el layout (escritorio ↔ mobile) -->
-      <svg id="lineas" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" pointer-events="none"></svg>
+      <!-- Zonas de click/hover + etiquetas. universo3d.js las posiciona
+           cada frame sobre la proyección de cada cuerpo en pantalla -->
+      <div class="sol" id="sol"></div>
 
-      <div class="sol" id="sol">
-        <img class="sol-borde"   src="media/sun_border.svg"   alt="" />
-        <img class="sol-borde-2" src="media/sun_border_2.svg" alt="" />
-        <img class="sol-medio"   src="media/sun_midle.svg"    alt="Sol" />
+      <div class="planeta" data-seccion="videojuegos">
+        <span class="etiqueta" data-i18n="planeta.videojuegos">Videojuegos</span>
       </div>
-
-      <!-- El radio y el ángulo de cada órbita se definen en el CSS
-           (.orbita-*), para poder reubicarlas en mobile -->
-      <div class="orbita orbita-vj">
-        <div class="planeta" data-seccion="videojuegos">
-          <span class="etiqueta" data-i18n="planeta.videojuegos">Videojuegos</span>
-        </div>
+      <div class="planeta" data-seccion="escritos">
+        <span class="etiqueta" data-i18n="planeta.escritos">Escritos</span>
       </div>
-
-      <div class="orbita orbita-arte">
-        <div class="planeta" data-seccion="arte">
-          <span class="etiqueta" data-i18n="planeta.arte">Arte</span>
-        </div>
+      <div class="planeta" data-seccion="arte">
+        <span class="etiqueta" data-i18n="planeta.arte">Arte</span>
       </div>
-
-      <div class="orbita orbita-cto">
-        <div class="planeta planeta-contacto" data-seccion="contacto">
-          <span class="etiqueta" data-i18n="planeta.contacto">Contacto</span>
-        </div>
+      <div class="planeta" data-seccion="contacto">
+        <span class="etiqueta" data-i18n="planeta.contacto">Contacto</span>
       </div>
-
-      <div class="orbita orbita-cv">
-        <div class="planeta planeta-cv" data-download="true" data-seccion="cv">
-          <span class="etiqueta" data-i18n="planeta.cv">CV</span>
-        </div>
+      <div class="planeta" data-download="true" data-seccion="cv">
+        <span class="etiqueta" data-i18n="planeta.cv">CV</span>
       </div>
 
     </div>
@@ -134,11 +120,6 @@
           <span class="bio-tag">Ren'Py</span>
           <span class="bio-tag" data-i18n="tag.personajes">Diseño de personajes</span>
         </div>
-        <div class="bio-links">
-          <a class="bio-link" href="https://mistsheina.itch.io" target="_blank" rel="noopener">itch.io</a>
-          <a class="bio-link" href="https://www.instagram.com/mistsheina/" target="_blank" rel="noopener">Instagram</a>
-          <a class="bio-link" href="mailto:lodigianilorenzo3@gmail.com">Email</a>
-        </div>
       </div>
     </div>
 
@@ -163,6 +144,35 @@
   </div>
   <button id="juegos-cerrar" class="cards-close" aria-label="Cerrar">×</button>
 
+  <!-- HUD de planeta: puntos sobre el planeta enfocado, líneas y boxes
+       (lo arma abrirHud() en main.js) -->
+  <div id="hud">
+    <svg id="hud-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="hud-puntos"></div>
+    <div id="hud-boxes"></div>
+  </div>
+  <button id="hud-cerrar" class="hud-back" aria-label="Volver al sistema"><span class="hud-back-flecha">←</span><span data-i18n="btn.volver">Volver al sistema</span></button>
+
+  <!-- Lector de escritos: ventana de lectura de un fragmento -->
+  <div id="lector">
+    <div id="lector-bg"></div>
+    <button id="lector-cerrar" aria-label="Cerrar">×</button>
+    <div id="lector-ventana">
+      <header id="lector-cab">
+        <p id="lector-obra"></p>
+        <h3 id="lector-titulo"></h3>
+      </header>
+      <div id="lector-texto"></div>
+      <footer id="lector-pie">
+        <button id="lector-lista"></button>
+        <button id="lector-prev" aria-label="Anterior">&#8249;</button>
+        <span id="lector-contador"></span>
+        <button id="lector-next" aria-label="Siguiente">&#8250;</button>
+        <a id="lector-link" href="#" target="_blank" rel="noopener"></a>
+      </footer>
+    </div>
+  </div>
+
   <!-- Lightbox -->
   <div id="lightbox">
     <div id="lightbox-bg"></div>
@@ -186,6 +196,11 @@
   </div>
 
 
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script src="js/escritos-data.js"></script>
   <script src="js/main.js"></script>
+  <script type="module" src="js/universo3d.js"></script>
 </body>
 </html>
