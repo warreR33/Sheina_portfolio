@@ -19,7 +19,7 @@ const PALETA = new THREE.Color(0xd0ddf5);   // --gold del sitio
 // la cámara, 270=fondo) · vel: velocidad orbital (rad/s) · rad: radio del planeta
 const PLANETAS = [
   // Videojuegos: el planeta mayor, violeta, con una luna por juego
-  { id: 'videojuegos', orbita: 250, ang0: 270, vel: 0.030, rad: 60, rot: 0.20, lunas: true,
+  { id: 'videojuegos', orbita: 330, ang0: 270, vel: 0.030, rad: 60, rot: 0.20, lunas: true,
     c1: '#5b3fa8', c2: '#dccfff', bandas: 6, warp: 2.4, seed: 11, halo: '#a78bfa' },
   { id: 'escritos',    orbita: 385, ang0: 315, vel: 0.021, rad: 34, rot: 0.22,
     c1: '#3f8a86', c2: '#dff6ef', bandas: 6, warp: 3.2, seed: 71, halo: '#8fe3d2' },

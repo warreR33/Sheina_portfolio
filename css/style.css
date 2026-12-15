@@ -1771,5 +1771,5 @@ body { cursor: none; }
 }
 #lector-lista:hover { color: var(--gold); border-color: var(--gold); }
 
-/* etiqueta oculta cuando cae sobre el sol */
-.planeta.tapada:not(:hover) .etiqueta { opacity: 0 !important; }
+/* si el sol taparia la etiqueta, pasa arriba del planeta */
+.planeta.tapada .etiqueta { top: auto; bottom: calc(100% + 14px); }

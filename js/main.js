@@ -706,14 +706,17 @@ const PROYECTOS_JUEGOS = [
     href: 'https://phaseoneworks.itch.io/crimson-draft',
     icono: 'media/Crimson_Draft.webp',
     imgs: [
-      'https://img.itch.zone/aW1nLzMxNTYxMzgzLnBuZw==/original/CCTEtA.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTU2MDk3Ni5wbmc=/original/Y8PIYU.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTU2MDk3My5wbmc=/original/tPkCRL.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTU2MDk3NC5wbmc=/original/QkvFMi.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTU2MDk3NS5wbmc=/original/m4RC0I.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTU2MDk3Ny5wbmc=/original/O4xOXS.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTY4Mzk1OS5wbmc=/original/TJGuZE.png',
-      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMTgxODIxOS5naWY=/original/5J2k5Z.gif'
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMzNy5wbmc=/original/axystZ.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMzMS5wbmc=/original/iM1k0%2B.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMwNS5qcGc=/original/LgFPdW.jpg',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMwNy5wbmc=/original/Y3Q4YW.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMwNC5wbmc=/original/vETa3%2B.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMwMi5wbmc=/original/o92LGC.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjMwMy5wbmc=/original/dIsOjK.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjM2MC5wbmc=/original/C2VKd0.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjM1NC5wbmc=/original/DHwaBA.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjM3MC5wbmc=/original/ps5Hgw.png',
+      'https://img.itch.zone/aW1hZ2UvNTIwNDgyNS8zMzkxNjM4MC5wbmc=/original/JhamWW.png'
     ]
   },
   {
